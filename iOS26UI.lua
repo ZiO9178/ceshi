@@ -2641,7 +2641,7 @@ function Window:_buildSidebar(o)
 		Items = function()
 			local t = {}
 			for i, tab in ipairs(self.Tabs) do
-				t[i] = tab.Button
+				t[i] = tab.SidebarButton
 			end
 			return t
 		end,
@@ -3243,7 +3243,7 @@ function Window:AddTab(o, icon)
 	if not self.Bar then
 		-- sidebar button
 		local b = new("Frame", { Name = "Tab_" .. tab.Title, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, S.TabRow), LayoutOrder = tab.Index, ZIndex = 9, Parent = self.TabItems })
-		tab.Button = b
+		tab.SidebarButton = b
 		tab.IconImage = Glass.icon({ Parent = b, Icon = tab.Icon or "circle", Size = 18, Position = UDim2.fromOffset(S.IconAxis - S.WindowInset, S.TabRow / 2) })
 		tab.Label = Glass.text({ Parent = b, Text = tab.Title, Weight = Enum.FontWeight.Medium, TextSize = S.Callout, Truncate = true, Position = UDim2.fromOffset(S.TextAxis - S.WindowInset, 0), Size = UDim2.new(1, -(S.TextAxis - S.WindowInset) - 8, 1, 0), ZIndex = 9 })
 		tab:_setCompact(self.Collapsed, 0)
@@ -3831,7 +3831,7 @@ end
 
 function Bar:makeItem(tab)
 	local item = new("Frame", { Name = "Tab_" .. tab.Title, BackgroundTransparency = 1, ZIndex = 9, Parent = self.Glass.Content })
-	tab.Button = item
+	tab.SidebarButton = item
 	tab.IconImage = Glass.icon({ Parent = item, Icon = tab.Icon or "circle", Size = 20, ZIndex = 10 })
 	tab.Label = Glass.text({ Parent = item, Text = tab.Title, Weight = Enum.FontWeight.SemiBold, TextSize = S.Caption, XAlign = Enum.TextXAlignment.Center, Truncate = true, AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(1, -6, 0, 13), ZIndex = 10 })
 	tab:_paint(self.Window.ActiveTab == tab)
@@ -3888,7 +3888,7 @@ function Bar:build()
 		Items = function()
 			local t = {}
 			for i, tab in ipairs(w.Tabs) do
-				t[i] = tab.Button
+				t[i] = tab.SidebarButton
 			end
 			return t
 		end,
@@ -7802,7 +7802,7 @@ do
 		if o.Color then
 			tag:SetColor(o.Color)
 		end
-		self.Tag = tag
+		self.TitleTag = tag
 		return tag
 	end
 
@@ -8018,8 +8018,4 @@ do
 		if o.Width == "Fill" then
 			o.Width = nil
 		end
-		return self:AddButton(o)
-	end
-end
-
-return Library
+		return self:AddBu
