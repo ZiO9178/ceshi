@@ -8019,4 +8019,28 @@ do
 		return el
 	end
 
-	-------------------------------------------------
+	---------------------------------------------------------------------------
+	-- Section 上同样只有这一种写法（段落返回后可直接接组件）
+	---------------------------------------------------------------------------
+	Section.Toggle = Section.AddToggle
+	Section.Input = Section.AddInput
+	Section.Dropdown = Section.AddDropdown
+	Section.Code = Section.AddCode
+	Section.Paragraph = Section.AddParagraph
+
+	function Section:Slider(o)
+		return self:AddSlider(sliderOptions(o))
+	end
+
+	function Section:Button(o)
+		o = type(o) == "table" and o or { Title = tostring(o) }
+		o = table.clone(o)
+		o.Style = styleOf(o.Style) or "Glass"
+		if o.Width == "Fill" then
+			o.Width = nil
+		end
+		return self:AddButton(o)
+	end
+end
+
+return Library
