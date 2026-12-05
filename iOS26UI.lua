@@ -7614,16 +7614,31 @@ function Library:Destroy()
 	if Library.Unloaded then
 		return
 	end
-	for _, w in ipairs(table.clone(Library.Windows)) do
-		w:Destroy()
-	end
-	if Overlay.active then
-		Overlay.active.Close()
-	end
-	if Overlay.dialog then
-		Overlay.dialog.Close()
-	end
 	Library.Unloaded = true
+	-- 先让界面立刻消失：后面任何一步出错都不会让卸载看起来“没反应”
+	pcall(function()
+		if Library.Gui then
+			Library.Gui.Enabled = false
+		end
+	end)
+	for _, w in ipairs(table.clone(Library.Windows)) do
+		local ok, err = pcall(function()
+			w:Destroy()
+		end)
+		if not ok then
+			warn("[LiquidGlass] 窗口销毁失败：" .. tostring(err))
+		end
+	end
+	pcall(function()
+		if Overlay.active then
+			Overlay.active.Close()
+		end
+	end)
+	pcall(function()
+		if Overlay.dialog then
+			Overlay.dialog.Close()
+		end
+	end)
 	Util.fire(Library.OnUnload)
 	task.delay(0.4, function()
 		for _, c in ipairs(connections) do
@@ -7636,10 +7651,16 @@ function Library:Destroy()
 		end
 		for _, s in pairs(Sound.pool) do
 			if s then
-				s:Destroy()
+				pcall(function()
+					s:Destroy()
+				end)
 			end
 		end
-		Library.Gui:Destroy()
+		pcall(function()
+			if Library.Gui then
+				Library.Gui:Destroy()
+			end
+		end)
 		if env.LiquidGlass == Library then
 			env.LiquidGlass = nil
 		end
@@ -7791,7 +7812,9 @@ do
 	function Window:EditOpenButton(o)
 		o = type(o) == "table" and o or {}
 		if self.OpenButton then
-			self.OpenButton:Destroy()
+			if self.OpenButton.Root then
+				self.OpenButton.Root:Destroy()
+			end
 			self.OpenButton = nil
 		end
 		if not Library.Gui then
@@ -7877,7 +7900,9 @@ do
 	local baseDestroy = Window.Destroy
 	function Window:Destroy(...)
 		if self.OpenButton then
-			self.OpenButton:Destroy()
+			if self.OpenButton.Root then
+				self.OpenButton.Root:Destroy()
+			end
 			self.OpenButton = nil
 		end
 		return baseDestroy(self, ...)
