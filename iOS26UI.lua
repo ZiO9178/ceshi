@@ -4911,12 +4911,31 @@ function Section:AddButton(a, b)
 	end
 
 	local accessory = opt(o, nil, "Accessory", "Value")
-	local el = self:_element(o, "Button", { Right = accessory and 120 or S.Chevron })
+	-- RightIcon: 行尾图标，默认是箭头；给了就换成它（例如“无限跳跃”这种带状态图标的条目）
+	local rightIcon = opt(o, nil, "RightIcon", "ArrowIcon")
+	local rightSize = tonumber(opt(o, nil, "RightIconSize")) or S.Chevron
+	local rightW = accessory and 120 or math.max(S.Chevron, rightSize)
+	local el = self:_element(o, "Button", { Right = rightW })
 	local row = el.Row
 	if accessory then
-		el.AccessoryLabel = Glass.text({ Parent = row.Right, Text = tostring(accessory), Level = 2, TextSize = S.Body, XAlign = Enum.TextXAlignment.Right, Truncate = true, Size = UDim2.new(1, -(S.Chevron + 8), 1, 0), ZIndex = 8 })
+		el.AccessoryLabel = Glass.text({ Parent = row.Right, Text = tostring(accessory), Level = 2, TextSize = S.Body, XAlign = Enum.TextXAlignment.Right, Truncate = true, Size = UDim2.new(1, -(rightW + 8), 1, 0), ZIndex = 8 })
 	end
-	Glass.icon({ Parent = row.Right, Icon = "chevron-right", Size = S.Chevron, Level = 3, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), ZIndex = 8 })
+	el.RightIcon = Glass.icon({
+		Parent = row.Right,
+		Icon = rightIcon or "chevron-right",
+		Size = rightSize,
+		Level = 3,
+		Color = opt(o, nil, "RightIconColor", "RightColor") or (rightIcon and "Accent" or nil),
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		ZIndex = 8,
+	})
+	function el:SetRightIcon(name, color)
+		Assets.apply(self.RightIcon, name)
+		if color then
+			Theme.bind(self.RightIcon, { ImageColor3 = color })
+		end
+	end
 	local color = opt(o, nil, "Color", "TextColor")
 	if opt(o, false, "Destructive", "Danger") then
 		color = "Danger"
@@ -7952,7 +7971,10 @@ do
 	function Tab:Button(o)
 		o = type(o) == "table" and o or { Title = tostring(o) }
 		o = table.clone(o)
-		o.Style = styleOf(o.Style) or "Glass"
+		-- 不写 Style = 列表行（标题 + 右侧图标）；写了才是胶囊按钮
+		if o.Style then
+			o.Style = styleOf(o.Style) or "Glass"
+		end
 		-- Width 留空 = 撑满整行；底层只认 UDim，字符串 "Fill" 要清掉
 		if o.Width == "Fill" then
 			o.Width = nil
@@ -7997,28 +8019,4 @@ do
 		return el
 	end
 
-	---------------------------------------------------------------------------
-	-- Section 上同样只有这一种写法（段落返回后可直接接组件）
-	---------------------------------------------------------------------------
-	Section.Toggle = Section.AddToggle
-	Section.Input = Section.AddInput
-	Section.Dropdown = Section.AddDropdown
-	Section.Code = Section.AddCode
-	Section.Paragraph = Section.AddParagraph
-
-	function Section:Slider(o)
-		return self:AddSlider(sliderOptions(o))
-	end
-
-	function Section:Button(o)
-		o = type(o) == "table" and o or { Title = tostring(o) }
-		o = table.clone(o)
-		o.Style = styleOf(o.Style) or "Glass"
-		if o.Width == "Fill" then
-			o.Width = nil
-		end
-		return self:AddButton(o)
-	end
-end
-
-return Library
+	-------------------------------------------------
