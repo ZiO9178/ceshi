@@ -2577,7 +2577,7 @@ function Window:_buildSidebar(o)
 		local box = new("TextBox", {
 			BackgroundTransparency = 1,
 			Text = "",
-			PlaceholderText = "Search",
+			PlaceholderText = "搜索",
 			ClearTextOnFocus = false,
 			FontFace = Util.font(Enum.FontWeight.Regular),
 			TextSize = S.Callout,
@@ -2732,7 +2732,7 @@ function Window:_buildMain(o)
 		local box = new("TextBox", {
 			BackgroundTransparency = 1,
 			Text = "",
-			PlaceholderText = "Search",
+			PlaceholderText = "搜索",
 			ClearTextOnFocus = false,
 			FontFace = Util.font(Enum.FontWeight.Regular),
 			TextSize = S.Callout,
@@ -3120,18 +3120,20 @@ function Window:_closePrompt()
 		self:Destroy()
 		return
 	end
+	local keyName = Util.keyName(Library.ToggleKey)
+	local keyText = ({ RShift = "右 Shift", LShift = "左 Shift", RCtrl = "右 Ctrl", LCtrl = "左 Ctrl", RAlt = "右 Alt", LAlt = "左 Alt", Enter = "回车键", Back = "退格键" })[keyName] or keyName
 	self:Dialog({
-		Title = "Close " .. self.Title .. "?",
-		Content = "Hide keeps everything running — press " .. Util.keyName(Library.ToggleKey) .. " to bring it back. Unload removes the UI completely.",
+		Title = "关闭 “" .. self.Title .. "”？",
+		Content = "隐藏后脚本继续运行，按 " .. keyText .. " 可以重新打开界面。卸载则会彻底移除。",
 		Icon = "power",
 		Buttons = {
-			{ Title = "Hide", Style = "Primary", Callback = function()
+			{ Title = "隐藏", Style = "Primary", Callback = function()
 				self:SetVisible(false)
 			end },
-			{ Title = "Unload", Style = "Destructive", Callback = function()
+			{ Title = "卸载", Style = "Destructive", Callback = function()
 				Library:Destroy()
 			end },
-			{ Title = "Cancel", Style = "Cancel" },
+			{ Title = "取消", Style = "Cancel" },
 		},
 	})
 end
@@ -5491,7 +5493,7 @@ function Section:AddInput(a, b)
 	end
 	local field = Glass.field(parent, {
 		Text = tostring(opt(o, "", "Default", "Text", "Value", "CurrentValue")),
-		Placeholder = opt(o, "Type here", "Placeholder", "PlaceholderText"),
+		Placeholder = opt(o, "在此输入", "Placeholder", "PlaceholderText"),
 		ClearOnFocus = opt(o, false, "ClearOnFocus", "ClearTextOnFocus"),
 		Multiline = multiline,
 		Size = size,
@@ -5562,7 +5564,7 @@ function Section:AddKeybind(a, b)
 	local el = self:_element(o, "Keybind", { Right = 120 })
 	local row = el.Row
 	local pill = Glass.new({ Kind = "Control", Name = "Key", Parent = row.Right, Radius = S.Control / 2, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(48, S.Control), Shadow = false, ZIndex = 8 })
-	local keyLabel = Glass.text({ Parent = pill.Content, Text = "None", Weight = Enum.FontWeight.SemiBold, TextSize = S.Subhead, XAlign = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 9 })
+	local keyLabel = Glass.text({ Parent = pill.Content, Text = "无", Weight = Enum.FontWeight.SemiBold, TextSize = S.Subhead, XAlign = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 9 })
 	-- the capsule hugs its label: 12 px each side, never narrower than it is tall + 18
 	local function fit()
 		local w = math.max(math.ceil(keyLabel.TextBounds.X / Library.ScaleObject.Scale) + 24, S.Control + 18)
@@ -5936,8 +5938,9 @@ function Section:AddSegmented(a, b)
 	local pill = Glass.new({ Kind = "Control", Name = "Selection", Parent = trackG.Content, Radius = S.Segmented / 2 - PILL, Size = UDim2.new(1 / count, -2 * PILL, 1, -2 * PILL), Position = UDim2.fromOffset(PILL, PILL), Shadow = 0.25, SmallShadow = true, ZIndex = 8 })
 	pill.SetTint(WHITE, 0.72)
 	local labels = {}
+	local fmt = opt(o, nil, "Format", "Display")
 	for i, name in ipairs(options) do
-		labels[i] = Glass.text({ Parent = trackG.Content, Text = tostring(name), Weight = Enum.FontWeight.SemiBold, TextSize = S.Callout, XAlign = Enum.TextXAlignment.Center, Truncate = true, Position = UDim2.fromScale((i - 1) / count, 0), Size = UDim2.fromScale(1 / count, 1), ZIndex = 10 })
+		labels[i] = Glass.text({ Parent = trackG.Content, Text = tostring(fmt and fmt(name) or name), Weight = Enum.FontWeight.SemiBold, TextSize = S.Callout, XAlign = Enum.TextXAlignment.Center, Truncate = true, Position = UDim2.fromScale((i - 1) / count, 0), Size = UDim2.fromScale(1 / count, 1), ZIndex = 10 })
 	end
 	local initial = opt(o, options[1], "Default", "Value", "CurrentOption")
 	local index = table.find(options, initial) or (type(initial) == "number" and initial) or 1
@@ -6256,7 +6259,7 @@ function Overlay.menu(o)
 	local c = pop.Content
 	local box
 	if search then
-		local f = Glass.field(c, { Placeholder = "Search", Height = fieldH, Size = UDim2.new(1, -16, 0, fieldH), Position = UDim2.fromOffset(8, 8) })
+		local f = Glass.field(c, { Placeholder = "搜索", Height = fieldH, Size = UDim2.new(1, -16, 0, fieldH), Position = UDim2.fromOffset(8, 8) })
 		box = f.Box
 	end
 	local list = new("ScrollingFrame", {
@@ -6306,7 +6309,7 @@ function Overlay.menu(o)
 		end)
 	end
 	if #options == 0 then
-		Glass.text({ Parent = list, Text = "No options", Level = 3, TextSize = S.Body, XAlign = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, S.MenuItem), ZIndex = 10 })
+		Glass.text({ Parent = list, Text = "没有选项", Level = 3, TextSize = S.Body, XAlign = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, S.MenuItem), ZIndex = 10 })
 	end
 	if box then
 		box:GetPropertyChangedSignal("Text"):Connect(function()
@@ -6656,8 +6659,8 @@ function Library:Notify(o)
 	-- with one line of content the text block is as tall as the badge
 	new("UISizeConstraint", { MinSize = Vector2.new(0, S.NotifyBadge), Parent = text })
 	local titleRow = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 19), LayoutOrder = 1, ZIndex = 7, Parent = text })
-	Glass.text({ Parent = titleRow, Text = opt(o, "Notification", "Title", "Name"), Weight = Enum.FontWeight.SemiBold, TextSize = S.Body, Truncate = true, Size = UDim2.new(1, -40, 1, 0) })
-	Glass.text({ Parent = titleRow, Text = "now", TextSize = S.Footnote, Level = 3, XAlign = Enum.TextXAlignment.Right, Size = UDim2.new(1, 0, 1, 0) })
+	Glass.text({ Parent = titleRow, Text = opt(o, "通知", "Title", "Name"), Weight = Enum.FontWeight.SemiBold, TextSize = S.Body, Truncate = true, Size = UDim2.new(1, -40, 1, 0) })
+	Glass.text({ Parent = titleRow, Text = "刚刚", TextSize = S.Footnote, Level = 3, XAlign = Enum.TextXAlignment.Right, Size = UDim2.new(1, 0, 1, 0) })
 	local content = opt(o, nil, "Content", "Description", "Text", "Desc")
 	if content then
 		Glass.text({ Parent = text, Text = tostring(content), TextSize = S.Subhead, Level = 2, Wrap = true, AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.new(1, 0, 0, 0), LayoutOrder = 2 })
@@ -6836,7 +6839,7 @@ function Library:Dialog(o, window)
 		local holder = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, fh + 4), LayoutOrder = 4, ZIndex = 7, Parent = body }, { Util.pad(4, 0, 0, 0) })
 		field = Glass.field(holder, { Placeholder = type(inputOpts) == "table" and inputOpts.Placeholder or "", Text = type(inputOpts) == "table" and inputOpts.Default or "", Height = fh, Size = UDim2.new(1, 0, 0, fh) })
 	end
-	local buttons = opt(o, { { Title = "OK", Style = "Primary" } }, "Buttons", "Actions")
+	local buttons = opt(o, { { Title = "确定", Style = "Primary" } }, "Buttons", "Actions")
 	local horizontal = #buttons == 2
 	local btnHolder = new("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 5, ZIndex = 7, Parent = body }, {
 		Util.pad(12, 0, 0, 0),
@@ -7037,7 +7040,7 @@ local function labels(holder, title)
 		sub.TextColor3 = WHITE
 		sub.TextTransparency = 1
 	end
-	local hint = Glass.text({ Parent = holder, Text = "Click or press Space to skip", TextSize = 12, XAlign = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -28), Size = UDim2.fromOffset(200, 16), ZIndex = 3 })
+	local hint = Glass.text({ Parent = holder, Text = "点击或按空格跳过", TextSize = 12, XAlign = Enum.TextXAlignment.Center, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -28), Size = UDim2.fromOffset(200, 16), ZIndex = 3 })
 	Theme.unbind(hint, "TextColor3")
 	hint.TextColor3 = WHITE
 	hint.TextTransparency = 1
@@ -7443,9 +7446,11 @@ end
 ---------------------------------------------------------------------------
 function Window:AddSettingsTab(o)
 	o = o or {}
-	local tab = self:AddTab({ Title = o.Title or "Settings", Icon = o.Icon or "settings" })
-	local ap = tab:AddSection("Appearance")
-	local themeSeg = ap:AddSegmented({ Title = "Theme", Options = { "Dark", "Light" }, Default = Library.Settings.Theme, Callback = function(v)
+	local tab = self:AddTab({ Title = o.Title or "设置", Icon = o.Icon or "settings" })
+	local ap = tab:AddSection("外观")
+	local themeSeg = ap:AddSegmented({ Title = "主题", Options = { "Dark", "Light" }, Default = Library.Settings.Theme, Format = function(v)
+		return v == "Dark" and "深色" or "浅色"
+	end, Callback = function(v)
 		if Library.Settings.Theme ~= v then
 			Library:SetTheme(v)
 		end
@@ -7456,49 +7461,55 @@ function Window:AddSettingsTab(o)
 			themeSeg:Set(t.Name, true)
 		end
 	end)
-	ap:AddColorPicker({ Title = "Accent color", Icon = "palette", IconColor = "Accent", Default = Theme.value("Accent"), Callback = function(c)
+	ap:AddColorPicker({ Title = "强调色", Icon = "palette", IconColor = "Accent", Default = Theme.value("Accent"), Callback = function(c)
 		Library:SetAccent(c)
 	end })
-	ap:AddToggle({ Title = "Background blur", Description = "Frosted liquid glass behind every surface", Icon = "layers", IconColor = Color3.fromRGB(94, 92, 230), Default = Library.Settings.Blur, Callback = function(v)
+	ap:AddToggle({ Title = "背景模糊", Description = "在每个界面背后叠加磨砂液态玻璃", Icon = "layers", IconColor = Color3.fromRGB(94, 92, 230), Default = Library.Settings.Blur, Callback = function(v)
 		Library:SetBlur(v)
 	end })
-	ap:AddSlider({ Title = "Interface scale", Min = 0.6, Max = 1.4, Step = 0.05, Default = Library.Settings.Scale, Suffix = "×", Released = function(v)
+	ap:AddSlider({ Title = "界面缩放", Min = 0.6, Max = 1.4, Step = 0.05, Default = Library.Settings.Scale, Suffix = "×", Released = function(v)
 		Library:SetScale(v)
 	end })
 
 	if self.Bar then
-		local nav = tab:AddSection("Tab bar")
+		local nav = tab:AddSection("标签栏")
 		local bar = self.Bar
-		local posSeg = nav:AddSegmented({ Title = "Position", Options = { "Bottom", "Left", "Top", "Right" }, Default = bar.Position, Callback = function(v)
+		local posSeg = nav:AddSegmented({ Title = "位置", Options = { "Bottom", "Left", "Top", "Right" }, Default = bar.Position, Format = function(v)
+			local m = { Bottom = "底部", Left = "左侧", Top = "顶部", Right = "右侧" }
+			return m[v] or v
+		end, Callback = function(v)
 			if bar.Position ~= v or bar.Free then
 				self:SetTabBarPosition(v)
 			end
 		end })
-		local floatToggle = nav:AddToggle({ Title = "Detached", Description = "Floats next to the window instead of inside it", Icon = "external", IconColor = Color3.fromRGB(94, 92, 230), Default = bar.Floating, Callback = function(v)
+		local floatToggle = nav:AddToggle({ Title = "独立悬浮", Description = "悬浮在窗口旁边，而不是嵌在窗口内部", Icon = "external", IconColor = Color3.fromRGB(94, 92, 230), Default = bar.Floating, Callback = function(v)
 			if bar.Floating ~= v then
 				bar:setFloating(v)
 			end
 		end })
-		local screenToggle = nav:AddToggle({ Title = "Pin to screen edge", Description = "Sits on the edge of the screen like a dock", Icon = "monitor", IconColor = Color3.fromRGB(10, 132, 255), Default = bar.Screen, Callback = function(v)
+		local screenToggle = nav:AddToggle({ Title = "吸附屏幕边缘", Description = "像 Dock 一样贴在屏幕边缘", Icon = "monitor", IconColor = Color3.fromRGB(10, 132, 255), Default = bar.Screen, Callback = function(v)
 			if bar.Screen ~= v then
 				bar:setScreen(v)
 			end
 		end })
-		nav:AddToggle({ Title = "Lock position", Description = "Hides the grip so the bar can't be moved", Icon = "lock", IconColor = Color3.fromRGB(142, 142, 147), Default = bar.Locked, Callback = function(v)
+		nav:AddToggle({ Title = "锁定位置", Description = "隐藏拖动手柄，标签栏无法被移动", Icon = "lock", IconColor = Color3.fromRGB(142, 142, 147), Default = bar.Locked, Callback = function(v)
 			bar:setLocked(v)
 		end })
-		local alignSeg = nav:AddSegmented({ Title = "Along the edge", Description = "Where a pinned bar sits: Start is left or top, End is right or bottom", Options = { "Start", "Center", "End" }, Default = bar.Align, Callback = function(v)
+		local alignSeg = nav:AddSegmented({ Title = "边缘对齐", Description = "吸附后停靠的位置：Start 靠左或靠上，End 靠右或靠下", Options = { "Start", "Center", "End" }, Default = bar.Align, Format = function(v)
+			local m = { Start = "起点", Center = "居中", End = "末端" }
+			return m[v] or v
+		end, Callback = function(v)
 			if bar.Align ~= v then
 				bar:setPosition(bar.Position, { Align = v })
 			end
 		end })
-		nav:AddToggle({ Title = "Hide with window", Description = "Otherwise a detached bar stays on screen to bring the window back", Icon = "eye-off", IconColor = Color3.fromRGB(255, 159, 10), Default = bar.HideWithWindow, Callback = function(v)
+		nav:AddToggle({ Title = "随窗口隐藏", Description = "关闭后，独立标签栏会留在屏幕上，用于把窗口叫回来", Icon = "eye-off", IconColor = Color3.fromRGB(255, 159, 10), Default = bar.HideWithWindow, Callback = function(v)
 			if bar.HideWithWindow ~= v then
 				bar.HideWithWindow = v
 				bar:setShown(bar:wantShown())
 			end
 		end })
-		nav:AddToggle({ Title = "Labels", Default = bar.Labels, Callback = function(v)
+		nav:AddToggle({ Title = "显示文字", Default = bar.Labels, Callback = function(v)
 			if bar.Labels ~= v then
 				self:SetTabBar({ Labels = v })
 			end
@@ -7522,29 +7533,29 @@ function Window:AddSettingsTab(o)
 		end
 	end
 
-	local snd = tab:AddSection("Sound")
-	snd:AddToggle({ Title = "Interface sounds", Icon = "volume", IconColor = Color3.fromRGB(255, 45, 85), Default = Library.Settings.Sounds, Callback = function(v)
+	local snd = tab:AddSection("声音")
+	snd:AddToggle({ Title = "界面音效", Icon = "volume", IconColor = Color3.fromRGB(255, 45, 85), Default = Library.Settings.Sounds, Callback = function(v)
 		Library.Settings.Sounds = v
 	end })
-	snd:AddSlider({ Title = "Volume", Min = 0, Max = 100, Step = 1, Default = math.floor(Library.Settings.Volume * 100), Suffix = "%", Callback = function(v)
+	snd:AddSlider({ Title = "音量", Min = 0, Max = 100, Step = 1, Default = math.floor(Library.Settings.Volume * 100), Suffix = "%", Callback = function(v)
 		Library.Settings.Volume = v / 100
 	end, Released = function()
 		Sound.play("click")
 	end })
 
-	local ctl = tab:AddSection("Controls")
-	ctl:AddKeybind({ Title = "Show / hide interface", Icon = "keyboard", IconColor = Color3.fromRGB(142, 142, 147), Default = Library.ToggleKey, ChangedCallback = function(k)
+	local ctl = tab:AddSection("控制")
+	ctl:AddKeybind({ Title = "显示 / 隐藏界面", Icon = "keyboard", IconColor = Color3.fromRGB(142, 142, 147), Default = Library.ToggleKey, ChangedCallback = function(k)
 		Library.ToggleKey = k
 	end })
-	ctl:AddDropdown({ Title = "Notifications", Options = { "TopRight", "TopLeft", "TopCenter", "BottomRight", "BottomLeft" }, Default = Library.NotifyPosition, Callback = function(v)
+	ctl:AddDropdown({ Title = "通知位置", Options = { "TopRight", "TopLeft", "TopCenter", "BottomRight", "BottomLeft" }, Default = Library.NotifyPosition, Callback = function(v)
 		Library.NotifyPosition = v
-		Library:Notify({ Title = "Notifications moved", Content = "New notifications appear " .. v:gsub("(%l)(%u)", "%1 %2"):lower() .. ".", Duration = 3 })
+		Library:Notify({ Title = "通知位置已调整", Content = "新通知会出现在" .. ({ TopRight = "右上角", TopLeft = "左上角", TopCenter = "正上方", BottomRight = "右下角", BottomLeft = "左下角" })[v] .. "。", Duration = 3 })
 	end })
 
 	if canFiles then
-		local cfg = tab:AddSection("Configuration")
-		local nameInput = cfg:AddInput({ Title = "Config name", Placeholder = "default", Icon = "edit", IconColor = Color3.fromRGB(255, 159, 10) })
-		local list = cfg:AddDropdown({ Title = "Saved configs", Options = Library:ListConfigs(), Placeholder = "None" })
+		local cfg = tab:AddSection("配置")
+		local nameInput = cfg:AddInput({ Title = "配置名称", Placeholder = "默认", Icon = "edit", IconColor = Color3.fromRGB(255, 159, 10) })
+		local list = cfg:AddDropdown({ Title = "已保存的配置", Options = Library:ListConfigs(), Placeholder = "无" })
 		local function chosen()
 			local n = nameInput.Value
 			if n == nil or n == "" then
@@ -7553,40 +7564,40 @@ function Window:AddSettingsTab(o)
 			return (n ~= nil and n ~= "") and n or "default"
 		end
 		cfg:AddButtons({
-			{ Title = "Save", Style = "Primary", Icon = "save", Callback = function()
+			{ Title = "保存", Style = "Primary", Icon = "save", Callback = function()
 				local name = chosen()
 				local ok = Library:SaveConfig(name)
 				list:SetOptions(Library:ListConfigs(), true)
-				Library:Notify({ Title = ok and "Config saved" or "Save failed", Content = ok and ("Saved as “" .. name .. "”.") or "Could not write the file.", Type = ok and "Success" or "Error", Duration = 3 })
+				Library:Notify({ Title = ok and "配置已保存" or "保存失败", Content = ok and ("已保存为 “" .. name .. "”。") or "无法写入文件。", Type = ok and "Success" or "Error", Duration = 3 })
 			end },
-			{ Title = "Load", Icon = "download", Callback = function()
+			{ Title = "加载", Icon = "download", Callback = function()
 				local name = chosen()
 				local ok, err = Library:LoadConfig(name)
-				Library:Notify({ Title = ok and "Config loaded" or "Load failed", Content = ok and ("Loaded “" .. name .. "”.") or tostring(err), Type = ok and "Success" or "Error", Duration = 3 })
+				Library:Notify({ Title = ok and "配置已加载" or "加载失败", Content = ok and ("已加载 “" .. name .. "”。") or tostring(err), Type = ok and "Success" or "Error", Duration = 3 })
 			end },
-			{ Title = "Delete", Style = "Destructive", Icon = "trash", Callback = function()
+			{ Title = "删除", Style = "Destructive", Icon = "trash", Callback = function()
 				local name = chosen()
 				Library:DeleteConfig(name)
 				list:SetOptions(Library:ListConfigs(), false)
 			end },
 		})
-		cfg:AddButton({ Title = "Load this config automatically", Icon = "refresh", IconColor = Color3.fromRGB(48, 209, 88), Callback = function()
+		cfg:AddButton({ Title = "启动时自动加载此配置", Icon = "refresh", IconColor = Color3.fromRGB(48, 209, 88), Callback = function()
 			local name = chosen()
 			Library:SetAutoload(name)
-			Library:Notify({ Title = "Autoload set", Content = "“" .. name .. "” loads whenever the script starts.", Type = "Success", Duration = 3 })
+			Library:Notify({ Title = "已设置自动加载", Content = "“" .. name .. "” 会在脚本启动时自动加载。", Type = "Success", Duration = 3 })
 		end })
 	end
 
 	local danger = tab:AddSection({})
-	danger:AddButton({ Title = "Unload interface", Destructive = true, Icon = "power", Callback = function()
+	danger:AddButton({ Title = "卸载界面", Destructive = true, Icon = "power", Callback = function()
 		self:Dialog({
-			Title = "Unload " .. self.Title .. "?",
-			Content = "This removes the interface. Features that already run keep running.",
+			Title = "卸载 “" .. self.Title .. "”？",
+			Content = "这会移除界面，已经在运行的功能不受影响。",
 			Icon = "power",
 			IconColor = "Danger",
 			Buttons = {
-				{ Title = "Cancel", Style = "Cancel" },
-				{ Title = "Unload", Style = "Destructive", Callback = function()
+				{ Title = "取消", Style = "Cancel" },
+				{ Title = "卸载", Style = "Destructive", Callback = function()
 					Library:Destroy()
 				end },
 			},
